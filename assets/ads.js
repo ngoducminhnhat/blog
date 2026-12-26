@@ -13,6 +13,7 @@
     nativeContainerId: 'container-c9df23c488c7514b0a6d048a497b196b',
     banner300x250Key: 'a1586d4a76d13d3781204120268eb270',
     banner300x250Src: 'https://bicea.org/22/a1586d4a76d13d3781204120268eb270',
+    smartlinkUrl: 'https://arwf.org/4/8a6d6ec81b704d0de8791735baf5607e',
   };
 
   function appendHeadScript(src) {
@@ -62,5 +63,36 @@
     bannerScript.src = ADSTERRA.banner300x250Src;
     bannerSlot.innerHTML = '';
     bannerSlot.appendChild(bannerScript);
+  }
+
+  // 4. Smartlink CTA Button (appended cleanly at bottom of every article + sidebar)
+  if (ADSTERRA.smartlinkUrl) {
+    const createSmartlinkBtn = (label) => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'margin:24px 0 8px; text-align:center;';
+      const a = document.createElement('a');
+      a.href = ADSTERRA.smartlinkUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer sponsored';
+      a.textContent = label;
+      a.style.cssText =
+        'display:inline-block;padding:12px 22px;border-radius:10px;background:#2563eb;color:#ffffff;font-weight:700;font-size:0.95rem;text-decoration:none;box-shadow:0 2px 8px rgba(37,99,235,0.25);';
+      wrap.appendChild(a);
+      return wrap;
+    };
+
+    const articleContent = document.querySelector('.article-content');
+    if (articleContent) {
+      articleContent.appendChild(createSmartlinkBtn('Explore More Viral Stories & Deals →'));
+    }
+
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+      const box = document.createElement('div');
+      box.className = 'widget';
+      box.innerHTML = '<h3 class="widget-title">Featured Picks</h3>';
+      box.appendChild(createSmartlinkBtn('Discover Trending Offers →'));
+      sidebar.appendChild(box);
+    }
   }
 })();
