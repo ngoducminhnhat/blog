@@ -455,3 +455,13 @@ img {
     font-size: 1.55rem;
   }
 }
+
+/* Layout polish */
+.featured-img-wrap img { aspect-ratio: 2 / 1; max-height: 340px; }
+.post-body .badge { align-self: flex-start; }
+.cat-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.cat-filter button {
+  font: inherit; font-size: 0.85rem; cursor: pointer; min-height: 36px; padding: 4px 14px;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+}
+.cat-filter button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }

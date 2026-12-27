@@ -39,6 +39,8 @@
         <span class="pill" id="post-count">Loading...</span>
       </div>
 
+      <div id="cat-filter" class="cat-filter"></div>
+
       <section id="posts-grid" class="posts-grid">
         <div class="empty-state">Loading trending stories...</div>
       </section>
@@ -101,7 +103,25 @@
           return;
         }
 
-        grid.innerHTML = rest.map((p) => `
+        const catOf = (p) => String(p.category || 'Trending').toLowerCase();
+        const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+        const filter = document.getElementById('cat-filter');
+        const cats = [...new Set(posts.map(catOf))];
+        filter.innerHTML = ['all', ...cats]
+          .map((c) => `<button type="button" data-cat="${escapeHtml(c)}" aria-pressed="${c === 'all'}">${escapeHtml(titleCase(c))}</button>`)
+          .join('');
+        filter.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn) return;
+          const cat = btn.dataset.cat;
+          filter.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn));
+          featuredWrap.hidden = cat !== 'all';
+          // "All" skips the featured story; a category shows every match, including it.
+          renderGrid(cat === 'all' ? rest : posts.filter((p) => catOf(p) === cat));
+        });
+
+        function renderGrid(list) {
+          grid.innerHTML = list.map((p) => `
           <article class="post-card">
             <a class="post-thumb" href="./posts/${p.slug}.html">
               <img src="./images/${p.slug}.png" alt="${escapeHtml(p.title)}" loading="lazy" />
@@ -114,6 +134,8 @@
             </div>
           </article>
         `).join('');
+        }
+        renderGrid(rest);
       } catch (err) {
         countEl.textContent = 'Offline';
         grid.innerHTML = '<div class="empty-state">Unable to load stories right now.</div>';
