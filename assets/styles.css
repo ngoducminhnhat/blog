@@ -131,12 +131,7 @@ img {
   object-fit: cover;
 }
 
-.featured-html,
-body {
-  overflow-x: hidden;
-}
-
-body {
+.featured-body {
   padding: 22px 24px;
 }
 
@@ -199,12 +194,7 @@ body {
   object-fit: cover;
 }
 
-.post-html,
-body {
-  overflow-x: hidden;
-}
-
-body {
+.post-body {
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -275,6 +265,89 @@ body {
 
 .article-content li {
   margin-bottom: 8px;
+}
+
+.article-content blockquote {
+  margin: 22px 0;
+  padding: 16px 20px;
+  border-left: 4px solid var(--accent);
+  background: #f8fafc;
+  border-radius: 0 10px 10px 0;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: #1f2937;
+}
+
+.article-content blockquote strong {
+  font-style: normal;
+  color: var(--text);
+}
+
+/* Related / Trending Next Section */
+.related-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.related-heading {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.related-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.07);
+}
+
+.related-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.related-card-body {
+  padding: 10px 12px 12px;
+}
+
+.related-card-cat {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.related-card-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.related-card:hover .related-card-title {
+  color: var(--accent);
 }
 
 .back-link {
@@ -371,7 +444,8 @@ body {
 }
 
 @media (max-width: 640px) {
-  .posts-grid {
+  .posts-grid,
+  .related-grid {
     grid-template-columns: 1fr;
   }
   .article-card {
