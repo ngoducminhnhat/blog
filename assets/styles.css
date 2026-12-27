@@ -460,8 +460,12 @@ img {
 .featured-img-wrap img { aspect-ratio: 2 / 1; max-height: 340px; }
 .post-body .badge { align-self: flex-start; }
 .cat-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.cat-filter button {
-  font: inherit; font-size: 0.85rem; cursor: pointer; min-height: 36px; padding: 4px 14px;
-  color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+.cat-filter a, .pager a, .pager span {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 40px;
+  padding: 4px 14px; font-size: 0.85rem; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
 }
-.cat-filter button[aria-pressed="true"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.cat-filter a[aria-current], .pager a[aria-current] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.pager span { border: 0; background: none; min-width: 0; padding: 0 2px; }
+#latest { scroll-margin-top: 80px; }

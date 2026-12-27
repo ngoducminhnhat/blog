@@ -44,6 +44,8 @@
       <section id="posts-grid" class="posts-grid">
         <div class="empty-state">Loading trending stories...</div>
       </section>
+
+      <nav id="pager" class="pager" aria-label="Pages"></nav>
     </section>
 
     <aside class="sidebar">
@@ -103,25 +105,44 @@
           return;
         }
 
+        // Category and page live in the URL, so Back, refresh and shared links keep the reader's place
+        const PER_PAGE = 6;
         const catOf = (p) => String(p.category || 'Trending').toLowerCase();
         const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-        const filter = document.getElementById('cat-filter');
+        const params = new URLSearchParams(location.search);
         const cats = [...new Set(posts.map(catOf))];
-        filter.innerHTML = ['all', ...cats]
-          .map((c) => `<button type="button" data-cat="${escapeHtml(c)}" aria-pressed="${c === 'all'}">${escapeHtml(titleCase(c))}</button>`)
-          .join('');
-        filter.addEventListener('click', (e) => {
-          const btn = e.target.closest('button');
-          if (!btn) return;
-          const cat = btn.dataset.cat;
-          filter.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === btn));
-          featuredWrap.hidden = cat !== 'all';
-          // "All" skips the featured story; a category shows every match, including it.
-          renderGrid(cat === 'all' ? rest : posts.filter((p) => catOf(p) === cat));
-        });
+        const cat = cats.includes(params.get('cat')) ? params.get('cat') : 'all';
+        // "All" skips the featured story; a category lists every match, including it
+        const list = cat === 'all' ? rest : posts.filter((p) => catOf(p) === cat);
+        const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+        const page = Math.min(pages, Math.max(1, parseInt(params.get('page'), 10) || 1));
+        featuredWrap.hidden = cat !== 'all' || page > 1;
 
-        function renderGrid(list) {
-          grid.innerHTML = list.map((p) => `
+        const urlFor = (c, n) => {
+          const q = new URLSearchParams();
+          if (c !== 'all') q.set('cat', c);
+          if (n > 1) q.set('page', n);
+          return './index.html' + (q.toString() ? '?' + q : '') + '#latest';
+        };
+        const link = (href, label, current) =>
+          `<a href="${escapeHtml(href)}"${current ? ' aria-current="page"' : ''}>${label}</a>`;
+
+        document.getElementById('cat-filter').innerHTML = ['all', ...cats]
+          .map((c) => link(urlFor(c, 1), escapeHtml(titleCase(c)), c === cat))
+          .join('');
+
+        if (pages > 1) {
+          const shown = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages);
+          let html = page > 1 ? link(urlFor(cat, page - 1), '&larr; Newer') : '';
+          shown.forEach((n, i) => {
+            if (i && n - shown[i - 1] > 1) html += '<span>&hellip;</span>';
+            html += link(urlFor(cat, n), n, n === page);
+          });
+          if (page < pages) html += link(urlFor(cat, page + 1), 'Older &rarr;');
+          document.getElementById('pager').innerHTML = html;
+        }
+
+        grid.innerHTML = list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => `
           <article class="post-card">
             <a class="post-thumb" href="./posts/${p.slug}.html">
               <img src="./images/${p.slug}.png" alt="${escapeHtml(p.title)}" loading="lazy" />
@@ -134,8 +155,9 @@
             </div>
           </article>
         `).join('');
-        }
-        renderGrid(rest);
+
+        // The list is built after load, so scroll to it ourselves
+        if (location.hash === '#latest') document.getElementById('latest').scrollIntoView();
       } catch (err) {
         countEl.textContent = 'Offline';
         grid.innerHTML = '<div class="empty-state">Unable to load stories right now.</div>';
