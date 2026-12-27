@@ -95,4 +95,58 @@
       sidebar.appendChild(box);
     }
   }
+
+  // 5. Auto-render "Trending Next" related articles at bottom of every article page
+  const articleCard = document.querySelector('.article-card');
+  if (articleCard && !document.getElementById('related-posts-section')) {
+    fetch('../posts.json?t=' + Math.floor(Date.now() / 300000))
+      .then((res) => (res.ok ? res.json() : []))
+      .then((posts) => {
+        if (!Array.isArray(posts) || posts.length === 0) return;
+        const currentPath = window.location.pathname;
+        const others = posts
+          .filter((p) => p && p.slug && !currentPath.endsWith('/' + p.slug + '.html'))
+          .slice(0, 3);
+        if (others.length === 0) return;
+
+        const escapeHtml = (str) =>
+          String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const sec = document.createElement('section');
+        sec.id = 'related-posts-section';
+        sec.className = 'related-section';
+        sec.innerHTML =
+          '<h3 class="related-heading">Trending Next on PulseDaily</h3>' +
+          '<div class="related-grid">' +
+          others
+            .map(
+              (p) =>
+                '<a class="related-card" href="./' +
+                encodeURIComponent(p.slug) +
+                '.html">' +
+                '<img src="../images/' +
+                encodeURIComponent(p.slug) +
+                '.png" alt="' +
+                escapeHtml(p.title) +
+                '" loading="lazy" />' +
+                '<div class="related-card-body">' +
+                '<span class="related-card-cat">' +
+                escapeHtml(p.category || 'Trending') +
+                '</span>' +
+                '<h4 class="related-card-title">' +
+                escapeHtml(p.title) +
+                '</h4>' +
+                '</div>' +
+                '</a>'
+            )
+            .join('') +
+          '</div>';
+        articleCard.appendChild(sec);
+      })
+      .catch(() => {});
+  }
 })();
